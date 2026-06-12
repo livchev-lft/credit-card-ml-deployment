@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Окружения
+.venv/
+venv/
+env/
+
+# Данные (сырой датасет в репо не храним — см. DVC в ARCHITECTURE.md)
+data/*.csv
+
+# Локальное
+.DS_Store
+*.log
+.env
+
+.idea/
+*.iml

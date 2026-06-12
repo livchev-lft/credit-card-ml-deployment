@@ -1,0 +1,35 @@
+# Оркестрация (бонусное задание Части 3).
+#
+# Поднимает два сервиса:
+#   ml-service — наш Flask+gunicorn ML-сервис;
+#   nginx      — обратный прокси перед сервисом. Демонстрирует production-схему
+#                "NGINX -> WSGI-приложение" и собирает access-логи запросов.
+#
+# Запуск:  docker compose up --build
+# Проверка: curl http://localhost:8080/health
+
+services:
+  ml-service:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: credit-card-ml-deployment:latest
+    container_name: credit-ml-service
+    environment:
+      - LOG_LEVEL=INFO
+      - AB_TEST_SPLIT=0.5      # доля трафика на v2 в авто-A/B
+      - DEFAULT_VERSION=v1
+    expose:
+      - "5000"                 # порт виден только внутри сети compose
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: credit-ml-nginx
+    depends_on:
+      - ml-service
+    ports:
+      - "8080:80"              # наружу торчит только nginx
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped
